@@ -333,7 +333,6 @@ export function ExperienceView(props: ExperienceViewProps) {
 		setLastMove(null);
 		ReactNativeHapticFeedback.trigger("impactLight", HAPTIC_OPTIONS);
 		try {
-			const fen = gameRef.current.exportFEN();
 			__internal_execSync("cacheSet", { key: "current_game", data: null });
 		} catch {}
 	}, []);
