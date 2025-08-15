@@ -150,7 +150,6 @@ export const ChessBoard = memo(function ChessBoard({
 
 const styles = StyleSheet.create({
 	boardWrapper: {
-		flex: 1,
 		alignItems: "center",
 		justifyContent: "center",
 	},

@@ -53,6 +53,51 @@ function getPieceLetter(piece: string): "P" | "R" | "N" | "B" | "Q" | "K" {
 	return "P";
 }
 
+function countPiecesByColor(
+	pieces: Record<string, string>,
+	color: "white" | "black",
+): Record<"P" | "R" | "N" | "B" | "Q" | "K", number> {
+	const counts: Record<"P" | "R" | "N" | "B" | "Q" | "K", number> = {
+		P: 0,
+		R: 0,
+		N: 0,
+		B: 0,
+		Q: 0,
+		K: 0,
+	};
+	for (const p of Object.values(pieces)) {
+		const isWhite = isUpperCase(p);
+		if ((color === "white" && isWhite) || (color === "black" && !isWhite)) {
+			const letter = getPieceLetter(p);
+			counts[letter] += 1;
+		}
+	}
+	return counts;
+}
+
+function getCapturedLetterForColor(
+	before: Record<string, string>,
+	after: Record<string, string>,
+	capturedColor: "white" | "black",
+): "P" | "R" | "N" | "B" | "Q" | "K" | null {
+	const beforeCounts = countPiecesByColor(before, capturedColor);
+	const afterCounts = countPiecesByColor(after, capturedColor);
+	const order: Array<"Q" | "R" | "B" | "N" | "P" | "K"> = [
+		"Q",
+		"R",
+		"B",
+		"N",
+		"P",
+		"K",
+	];
+	for (const letter of order) {
+		if (afterCounts[letter] < beforeCounts[letter]) {
+			return letter;
+		}
+	}
+	return null;
+}
+
 function findKingSquare(
 	pieces: Record<string, string>,
 	turn: "white" | "black",
@@ -73,6 +118,8 @@ export interface UseChessGameResult {
 	lastMove: { from: string; to: string } | null;
 	kingInCheckSquare?: string;
 	statusText: string;
+	capturedWhite: Array<"P" | "R" | "N" | "B" | "Q">; // white pieces that have been captured
+	capturedBlack: Array<"P" | "R" | "N" | "B" | "Q">; // black pieces that have been captured
 	setAiLevel: (lvl: number) => void;
 	selectSquare: (square: string) => void;
 	userMove: (from: string, to: string) => void;
@@ -91,6 +138,12 @@ export function useChessGame(initialAiLevel = 2): UseChessGameResult {
 	const [lastMove, setLastMove] = useState<{ from: string; to: string } | null>(
 		null,
 	);
+	const [capturedWhite, setCapturedWhite] = useState<
+		Array<"P" | "R" | "N" | "B" | "Q">
+	>([]);
+	const [capturedBlack, setCapturedBlack] = useState<
+		Array<"P" | "R" | "N" | "B" | "Q">
+	>([]);
 
 	useEffect(() => {
 		try {
@@ -99,6 +152,32 @@ export function useChessGame(initialAiLevel = 2): UseChessGameResult {
 			if (fen && typeof fen === "string" && fen.length > 10) {
 				gameRef.current = new Game(fen);
 				setBoard(gameRef.current.exportJson() as BoardStatus);
+				try {
+					const cw = __internal_execSync("cacheGet", { key: "captured_white" });
+					const cb = __internal_execSync("cacheGet", { key: "captured_black" });
+					const parseCaptured = (val: unknown) => {
+						let arr: unknown = val;
+						if (typeof arr === "string") {
+							try {
+								arr = JSON.parse(arr);
+							} catch {
+								arr = [];
+							}
+						}
+						if (Array.isArray(arr)) {
+							return arr
+								.map((x: unknown) =>
+									typeof x === "string" ? x.toUpperCase() : "",
+								)
+								.filter((x: string) =>
+									["P", "R", "N", "B", "Q"].includes(x),
+								) as Array<"P" | "R" | "N" | "B" | "Q">;
+						}
+						return [] as Array<"P" | "R" | "N" | "B" | "Q">;
+					};
+					setCapturedWhite(parseCaptured(cw?.data));
+					setCapturedBlack(parseCaptured(cb?.data));
+				} catch {}
 				return;
 			}
 		} catch {}
@@ -161,16 +240,35 @@ export function useChessGame(initialAiLevel = 2): UseChessGameResult {
 			}
 			try {
 				const beforeAi = gameInstance.exportJson() as BoardStatus;
+				const beforeAiPieces = { ...beforeAi.pieces } as Record<string, string>;
 				const aiPlayed = gameInstance.aiMove(level);
 				const [aiFrom, aiTo] = Object.entries(aiPlayed)[0] as [string, string];
 				const afterAi = gameInstance.exportJson() as BoardStatus;
 				setBoard(afterAi);
 				setLastMove({ from: aiFrom, to: aiTo });
-				const aiCapture = Boolean(beforeAi.pieces[aiTo]);
+				const capturedLetter = getCapturedLetterForColor(
+					beforeAiPieces,
+					afterAi.pieces,
+					"white",
+				);
+				const aiCapture = Boolean(capturedLetter);
 				ReactNativeHapticFeedback.trigger(
 					aiCapture ? "impactHeavy" : "impactMedium",
 					HAPTIC_OPTIONS,
 				);
+
+				if (capturedLetter && capturedLetter !== "K") {
+					setCapturedWhite((prev) => {
+						const next = [...prev, capturedLetter];
+						try {
+							__internal_execSync("cacheSet", {
+								key: "captured_white",
+								data: JSON.stringify(next),
+							});
+						} catch {}
+						return next;
+					});
+				}
 
 				try {
 					const fenNow = gameInstance.exportFEN();
@@ -207,7 +305,8 @@ export function useChessGame(initialAiLevel = 2): UseChessGameResult {
 			if (isAiThinking) return;
 
 			const before = gameRef.current.exportJson() as BoardStatus;
-			const capture = Boolean(before.pieces[to]);
+			const beforePieces = { ...before.pieces } as Record<string, string>;
+			// capture detection will be done via before/after counts
 			try {
 				const played = gameRef.current.move(from as Square, to as Square);
 				const [mFrom, mTo] = Object.entries(played)[0] as [string, string];
@@ -219,10 +318,28 @@ export function useChessGame(initialAiLevel = 2): UseChessGameResult {
 
 				persistCurrentGame();
 
+				const capturedLetter = getCapturedLetterForColor(
+					beforePieces,
+					after.pieces,
+					"black",
+				);
 				ReactNativeHapticFeedback.trigger(
-					capture ? "impactHeavy" : "impactMedium",
+					capturedLetter ? "impactHeavy" : "impactMedium",
 					HAPTIC_OPTIONS,
 				);
+
+				if (capturedLetter && capturedLetter !== "K") {
+					setCapturedBlack((prev) => {
+						const next = [...prev, capturedLetter];
+						try {
+							__internal_execSync("cacheSet", {
+								key: "captured_black",
+								data: JSON.stringify(next),
+							});
+						} catch {}
+						return next;
+					});
+				}
 
 				if (after.isFinished || after.checkMate) {
 					ReactNativeHapticFeedback.trigger(
@@ -250,9 +367,13 @@ export function useChessGame(initialAiLevel = 2): UseChessGameResult {
 		setSelectedSquare(null);
 		setLegalMoves([]);
 		setLastMove(null);
+		setCapturedWhite([]);
+		setCapturedBlack([]);
 		ReactNativeHapticFeedback.trigger("impactLight", HAPTIC_OPTIONS);
 		try {
 			__internal_execSync("cacheSet", { key: "current_game", data: null });
+			__internal_execSync("cacheSet", { key: "captured_white", data: "[]" });
+			__internal_execSync("cacheSet", { key: "captured_black", data: "[]" });
 		} catch {}
 	}, []);
 
@@ -283,6 +404,8 @@ export function useChessGame(initialAiLevel = 2): UseChessGameResult {
 		lastMove,
 		kingInCheckSquare,
 		statusText,
+		capturedWhite,
+		capturedBlack,
 		setAiLevel,
 		selectSquare,
 		userMove,

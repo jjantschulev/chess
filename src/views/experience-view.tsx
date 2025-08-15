@@ -2,6 +2,7 @@ import type { ExperienceViewProps } from "@whop/react-native";
 import { __internal_execSync } from "@whop/react-native";
 import { useEffect } from "react";
 import { StyleSheet, View, useColorScheme } from "react-native";
+import { CapturedPiecesRow } from "../components/CapturedPieces";
 import { ChessBoard } from "../components/ChessBoard";
 import { GameControls } from "../components/GameControls";
 import { GameStatusBar } from "../components/GameStatusBar";
@@ -26,6 +27,8 @@ export function ExperienceView(props: ExperienceViewProps) {
 		lastMove,
 		kingInCheckSquare,
 		statusText,
+		capturedWhite,
+		capturedBlack,
 		setAiLevel,
 		selectSquare,
 		newGame,
@@ -54,21 +57,37 @@ export function ExperienceView(props: ExperienceViewProps) {
 				isDark={isDark}
 			/>
 
-			<ChessBoard
-				pieces={board.pieces}
-				selectedSquare={selectedSquare}
-				legalMoves={legalMoves}
-				lastMove={lastMove}
-				kingInCheckSquare={kingInCheckSquare}
-				isAiThinking={isAiThinking}
-				selectSquare={selectSquare}
-				lightColor={boardLight}
-				darkColor={boardDark}
-				highlightFrom={highlightFrom}
-				highlightTo={highlightTo}
-				highlightSelect={highlightSelect}
-				dangerRed={dangerRed}
-			/>
+			<View style={styles.boardWrapper}>
+				{/* Top row: AI captured my pieces (white) */}
+				<CapturedPiecesRow
+					captured={capturedWhite}
+					color="white"
+					backgroundColor={boardDark}
+				/>
+
+				<ChessBoard
+					pieces={board.pieces}
+					selectedSquare={selectedSquare}
+					legalMoves={legalMoves}
+					lastMove={lastMove}
+					kingInCheckSquare={kingInCheckSquare}
+					isAiThinking={isAiThinking}
+					selectSquare={selectSquare}
+					lightColor={boardLight}
+					darkColor={boardDark}
+					highlightFrom={highlightFrom}
+					highlightTo={highlightTo}
+					highlightSelect={highlightSelect}
+					dangerRed={dangerRed}
+				/>
+
+				{/* Bottom row: I captured AI's pieces (black) */}
+				<CapturedPiecesRow
+					captured={capturedBlack}
+					color="black"
+					backgroundColor={boardLight}
+				/>
+			</View>
 
 			<GameStatusBar
 				statusText={statusText}
@@ -84,5 +103,10 @@ const styles = StyleSheet.create({
 		flex: 1,
 		paddingHorizontal: 16,
 		paddingTop: 12,
+	},
+	boardWrapper: {
+		flex: 1,
+		justifyContent: "center",
+		gap: 12,
 	},
 });
