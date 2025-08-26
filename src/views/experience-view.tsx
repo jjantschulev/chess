@@ -50,50 +50,52 @@ export function ExperienceView(props: ExperienceViewProps) {
 				{ backgroundColor: isDark ? "#0b0b0c" : "#fafafa" },
 			]}
 		>
-			<GameControls
-				aiLevel={aiLevel}
-				setAiLevel={setAiLevel}
-				onNewGame={newGame}
-				isDark={isDark}
-			/>
-
-			<View style={styles.boardWrapper}>
-				{/* Top row: AI captured my pieces (white) */}
-				<CapturedPiecesRow
-					captured={capturedWhite}
-					color="white"
-					backgroundColor={boardDark}
+			<View style={styles.content}>
+				<GameControls
+					aiLevel={aiLevel}
+					setAiLevel={setAiLevel}
+					onNewGame={newGame}
+					isDark={isDark}
 				/>
 
-				<ChessBoard
-					pieces={board.pieces}
-					selectedSquare={selectedSquare}
-					legalMoves={legalMoves}
-					lastMove={lastMove}
-					kingInCheckSquare={kingInCheckSquare}
+				<View style={styles.boardWrapper}>
+					{/* Top row: AI captured my pieces (white) */}
+					<CapturedPiecesRow
+						captured={capturedWhite}
+						color="white"
+						backgroundColor={boardDark}
+					/>
+
+					<ChessBoard
+						pieces={board.pieces}
+						selectedSquare={selectedSquare}
+						legalMoves={legalMoves}
+						lastMove={lastMove}
+						kingInCheckSquare={kingInCheckSquare}
+						isAiThinking={isAiThinking}
+						selectSquare={selectSquare}
+						lightColor={boardLight}
+						darkColor={boardDark}
+						highlightFrom={highlightFrom}
+						highlightTo={highlightTo}
+						highlightSelect={highlightSelect}
+						dangerRed={dangerRed}
+					/>
+
+					{/* Bottom row: I captured AI's pieces (black) */}
+					<CapturedPiecesRow
+						captured={capturedBlack}
+						color="black"
+						backgroundColor={boardLight}
+					/>
+				</View>
+
+				<GameStatusBar
+					statusText={statusText}
 					isAiThinking={isAiThinking}
-					selectSquare={selectSquare}
-					lightColor={boardLight}
-					darkColor={boardDark}
-					highlightFrom={highlightFrom}
-					highlightTo={highlightTo}
-					highlightSelect={highlightSelect}
-					dangerRed={dangerRed}
-				/>
-
-				{/* Bottom row: I captured AI's pieces (black) */}
-				<CapturedPiecesRow
-					captured={capturedBlack}
-					color="black"
-					backgroundColor={boardLight}
+					isDark={isDark}
 				/>
 			</View>
-
-			<GameStatusBar
-				statusText={statusText}
-				isAiThinking={isAiThinking}
-				isDark={isDark}
-			/>
 		</View>
 	);
 }
@@ -103,6 +105,13 @@ const styles = StyleSheet.create({
 		flex: 1,
 		paddingHorizontal: 16,
 		paddingTop: 12,
+		alignItems: "center",
+	},
+	content: {
+		height: "100%",
+		maxWidth: "100%",
+		aspectRatio: 0.55,
+		flex: 1,
 	},
 	boardWrapper: {
 		flex: 1,

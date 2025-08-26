@@ -1,7 +1,6 @@
-import { __internal_execSync } from "@whop/react-native";
+import { __internal_execSync, Haptics } from "@whop/react-native";
 import { Game } from "js-chess-engine";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import ReactNativeHapticFeedback from "react-native-haptic-feedback";
 
 export type Square = `${"A" | "B" | "C" | "D" | "E" | "F" | "G" | "H"}${
 	| 1
@@ -207,7 +206,7 @@ export function useChessGame(initialAiLevel = 2): UseChessGameResult {
 					const raw = gameRef.current?.moves(square) as unknown;
 					const nextMoves = Array.isArray(raw) ? (raw as string[]) : [];
 					setLegalMoves(nextMoves);
-					ReactNativeHapticFeedback.trigger("selection", HAPTIC_OPTIONS);
+					Haptics.trigger("selection", HAPTIC_OPTIONS);
 				} catch {
 					// ignore
 				}
@@ -252,7 +251,7 @@ export function useChessGame(initialAiLevel = 2): UseChessGameResult {
 					"white",
 				);
 				const aiCapture = Boolean(capturedLetter);
-				ReactNativeHapticFeedback.trigger(
+				Haptics.trigger(
 					aiCapture ? "impactHeavy" : "impactMedium",
 					HAPTIC_OPTIONS,
 				);
@@ -279,17 +278,11 @@ export function useChessGame(initialAiLevel = 2): UseChessGameResult {
 				} catch {}
 
 				if (afterAi.check) {
-					ReactNativeHapticFeedback.trigger(
-						"notificationWarning",
-						HAPTIC_OPTIONS,
-					);
+					Haptics.trigger("notificationWarning", HAPTIC_OPTIONS);
 				}
 
 				if (afterAi.isFinished || afterAi.checkMate) {
-					ReactNativeHapticFeedback.trigger(
-						"notificationError",
-						HAPTIC_OPTIONS,
-					);
+					Haptics.trigger("notificationError", HAPTIC_OPTIONS);
 				}
 			} catch {
 				// ignore
@@ -323,7 +316,7 @@ export function useChessGame(initialAiLevel = 2): UseChessGameResult {
 					after.pieces,
 					"black",
 				);
-				ReactNativeHapticFeedback.trigger(
+				Haptics.trigger(
 					capturedLetter ? "impactHeavy" : "impactMedium",
 					HAPTIC_OPTIONS,
 				);
@@ -342,19 +335,13 @@ export function useChessGame(initialAiLevel = 2): UseChessGameResult {
 				}
 
 				if (after.isFinished || after.checkMate) {
-					ReactNativeHapticFeedback.trigger(
-						"notificationSuccess",
-						HAPTIC_OPTIONS,
-					);
+					Haptics.trigger("notificationSuccess", HAPTIC_OPTIONS);
 					return;
 				}
 
 				triggerAiMove(aiLevel);
 			} catch {
-				ReactNativeHapticFeedback.trigger(
-					"notificationWarning",
-					HAPTIC_OPTIONS,
-				);
+				Haptics.trigger("notificationWarning", HAPTIC_OPTIONS);
 			}
 		},
 		[aiLevel, isAiThinking, triggerAiMove, persistCurrentGame],
@@ -369,7 +356,7 @@ export function useChessGame(initialAiLevel = 2): UseChessGameResult {
 		setLastMove(null);
 		setCapturedWhite([]);
 		setCapturedBlack([]);
-		ReactNativeHapticFeedback.trigger("impactLight", HAPTIC_OPTIONS);
+		Haptics.trigger("impactLight", HAPTIC_OPTIONS);
 		try {
 			__internal_execSync("cacheSet", { key: "current_game", data: null });
 			__internal_execSync("cacheSet", { key: "captured_white", data: "[]" });
