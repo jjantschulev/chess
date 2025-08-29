@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@whop/react-native':
-        specifier: 0.0.12
-        version: 0.0.12(@auth/core@0.40.0)(react-dom@19.1.0(react@19.1.0))(react-native-gesture-handler@2.27.2(react-native@0.80.0(@babel/core@7.28.0)(@types/react@19.1.9)(react@19.1.0))(react@19.1.0))(react-native-haptic-feedback@2.3.3(react-native@0.80.0(@babel/core@7.28.0)(@types/react@19.1.9)(react@19.1.0)))(react-native-reanimated@3.18.0(@babel/core@7.28.0)(react-native@0.80.0(@babel/core@7.28.0)(@types/react@19.1.9)(react@19.1.0))(react@19.1.0))(react-native-svg@15.12.0(react-native@0.80.0(@babel/core@7.28.0)(@types/react@19.1.9)(react@19.1.0))(react@19.1.0))(react-native-web@0.21.1(react-dom@19.1.0(react@19.1.0))(react@19.1.0))(react-native@0.80.0(@babel/core@7.28.0)(@types/react@19.1.9)(react@19.1.0))(react@19.1.0)
+        specifier: 0.0.13
+        version: 0.0.13(@auth/core@0.40.0)(react-dom@19.1.0(react@19.1.0))(react-native-gesture-handler@2.27.2(react-native@0.80.0(@babel/core@7.28.0)(@types/react@19.1.9)(react@19.1.0))(react@19.1.0))(react-native-haptic-feedback@2.3.3(react-native@0.80.0(@babel/core@7.28.0)(@types/react@19.1.9)(react@19.1.0)))(react-native-reanimated@3.18.0(@babel/core@7.28.0)(react-native@0.80.0(@babel/core@7.28.0)(@types/react@19.1.9)(react@19.1.0))(react@19.1.0))(react-native-svg@15.12.0(react-native@0.80.0(@babel/core@7.28.0)(@types/react@19.1.9)(react@19.1.0))(react@19.1.0))(react-native-web@0.21.1(react-dom@19.1.0(react@19.1.0))(react@19.1.0))(react-native@0.80.0(@babel/core@7.28.0)(@types/react@19.1.9)(react@19.1.0))(react@19.1.0)
       buffer:
         specifier: ^6.0.3
         version: 6.0.3
@@ -1148,8 +1148,8 @@ packages:
     resolution: {integrity: sha512-Gb64GPKnFq0E/GRuKCEHbfxgB362ccAjEA7GHsEMDgRug7PCPCf0DmQRMA0//qV4XKzKKVyis5VGRQivwmnEJg==}
     engines: {node: 22.x, pnpm: 9.15.9}
 
-  '@whop/react-native@0.0.12':
-    resolution: {integrity: sha512-YBjIwGt58tv4QBtcYasEOhj2DO0KC4nqimJ2CVpCM8AB8Nf5zUhp8UfTe1VzH2WNpgttWPV7yBiodCsev3Thww==}
+  '@whop/react-native@0.0.13':
+    resolution: {integrity: sha512-77OuyqDoYn8N+Ov62qhRrfHaWeEpovWtyGYsEGdx/8DU7LDH7+UT6aS5Xp1Y12jqGk6KMWDsopIUsfQFX/sUEA==}
     engines: {node: 22.x, pnpm: 9.15.9}
     hasBin: true
     peerDependencies:
@@ -3858,7 +3858,9 @@ snapshots:
       metro-runtime: 0.82.5
     transitivePeerDependencies:
       - '@babel/core'
+      - bufferutil
       - supports-color
+      - utf-8-validate
 
   '@react-native/normalize-colors@0.74.89': {}
 
@@ -3950,7 +3952,7 @@ snapshots:
     dependencies:
       zod: 3.22.3
 
-  '@whop/react-native@0.0.12(@auth/core@0.40.0)(react-dom@19.1.0(react@19.1.0))(react-native-gesture-handler@2.27.2(react-native@0.80.0(@babel/core@7.28.0)(@types/react@19.1.9)(react@19.1.0))(react@19.1.0))(react-native-haptic-feedback@2.3.3(react-native@0.80.0(@babel/core@7.28.0)(@types/react@19.1.9)(react@19.1.0)))(react-native-reanimated@3.18.0(@babel/core@7.28.0)(react-native@0.80.0(@babel/core@7.28.0)(@types/react@19.1.9)(react@19.1.0))(react@19.1.0))(react-native-svg@15.12.0(react-native@0.80.0(@babel/core@7.28.0)(@types/react@19.1.9)(react@19.1.0))(react@19.1.0))(react-native-web@0.21.1(react-dom@19.1.0(react@19.1.0))(react@19.1.0))(react-native@0.80.0(@babel/core@7.28.0)(@types/react@19.1.9)(react@19.1.0))(react@19.1.0)':
+  '@whop/react-native@0.0.13(@auth/core@0.40.0)(react-dom@19.1.0(react@19.1.0))(react-native-gesture-handler@2.27.2(react-native@0.80.0(@babel/core@7.28.0)(@types/react@19.1.9)(react@19.1.0))(react@19.1.0))(react-native-haptic-feedback@2.3.3(react-native@0.80.0(@babel/core@7.28.0)(@types/react@19.1.9)(react@19.1.0)))(react-native-reanimated@3.18.0(@babel/core@7.28.0)(react-native@0.80.0(@babel/core@7.28.0)(@types/react@19.1.9)(react@19.1.0))(react@19.1.0))(react-native-svg@15.12.0(react-native@0.80.0(@babel/core@7.28.0)(@types/react@19.1.9)(react@19.1.0))(react@19.1.0))(react-native-web@0.21.1(react-dom@19.1.0(react@19.1.0))(react@19.1.0))(react-native@0.80.0(@babel/core@7.28.0)(@types/react@19.1.9)(react@19.1.0))(react@19.1.0)':
     dependencies:
       '@babel/core': 7.28.0
       '@babel/plugin-transform-export-namespace-from': 7.27.1(@babel/core@7.28.0)

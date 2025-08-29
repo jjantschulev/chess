@@ -8,7 +8,7 @@
 		"ship": "whop-react-native ship"
 	},
 	"dependencies": {
-		"@whop/react-native": "0.0.12",
+		"@whop/react-native": "0.0.13",
 		"buffer": "^6.0.3",
 		"js-chess-engine": "^1.0.2",
 		"react": "19.1.0",
